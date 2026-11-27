@@ -1,0 +1,20 @@
+# Python virtual environment (each person creates their own)
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# The local database (created automatically when the server runs)
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets: never commit these (we will need one for the AI API key later)
+.env
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
