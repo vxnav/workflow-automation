@@ -121,7 +121,10 @@ def run_message(db: Session, execution: Execution, step_index: int, step: dict) 
 
     if message.status != "sent":
         # 2) Only then deliver it, and 3) mark it as sent.
-        mock_channel.send(message.recipient, message.body)
+        # The key is unique per (execution, step). If we crash after this call
+        # and re-run the step, the channel sees the same key and ignores it.
+        key = f"{execution.id}:{step_index}"
+        mock_channel.send(key, message.recipient, message.body)
         message.status = "sent"
         # (committed by the runner together with the rest of the step)
 
