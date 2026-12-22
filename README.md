@@ -18,6 +18,10 @@ such as sending the same message twice.
 | Natural-language to workflow using AI | **Not built yet** |
 | React UI | **Not built yet** |
 
+**Other docs:** [HANDOFF.md](HANDOFF.md) (session status and next steps),
+[CLAUDE.md](CLAUDE.md) (entry point for the coding agent),
+[INSTRUCTIONS.md](INSTRUCTIONS.md) (coding style, comments and commit preferences).
+
 ---
 
 ## 1. How to run
