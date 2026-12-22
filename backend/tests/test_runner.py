@@ -137,3 +137,26 @@ def test_editing_the_workflow_does_not_change_a_running_execution(db):
 
     run_execution(db, ex.id)
     assert mock_channel.SENT[0]["body"] == "original"
+
+
+def test_crash_after_send_before_marking_sent_does_not_send_twice(db):
+    ex = make_execution(db, [message("x@y.com", "hi")])
+
+    # Pretend the first attempt delivered the message, then the process died
+    # BEFORE the database was told "sent" (so the outbox row would not exist
+    # or would still say "pending"). The channel has the key, the DB does not.
+    mock_channel.send(f"{ex.id}:0", "x@y.com", "hi")
+
+    # The retry runs the step again. The channel must ignore the repeat.
+    run_execution(db, ex.id)
+
+    assert ex.status == "completed"
+    assert len(mock_channel.SENT) == 1          # still exactly one delivery
+
+
+def test_channel_ignores_a_repeated_key():
+    mock_channel.send("k1", "a@b.com", "one")
+    mock_channel.send("k1", "a@b.com", "one")   # same key: skipped
+    mock_channel.send("k2", "a@b.com", "two")   # new key: delivered
+
+    assert len(mock_channel.SENT) == 2

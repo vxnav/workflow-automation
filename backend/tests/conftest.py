@@ -52,3 +52,4 @@ def client(session_factory):
 @pytest.fixture(autouse=True)
 def clear_sent_messages():
     mock_channel.SENT.clear()
+    mock_channel._SEEN_KEYS.clear()  # forget old keys so tests stay independent
