@@ -22,17 +22,15 @@ Full detail: [README.md](README.md).
 - Background worker: atomic claim with lease, concurrency (semaphore, default 10), wait via `resume_at`
   (no sleeping), restart recovery (`running` -> `pending`).
 - Duplicate protection: UNIQUE(execution_id, step_index) on `step_runs` and `messages`; outbox pattern.
-- Tests: **52 passing** (`cd backend && .venv\Scripts\python -m pytest -q`, ~14s).
+- Duplicate-message window closed: `mock_channel.send(key, ...)` ignores a repeated idempotency key (`execution_id:step_index`).
+- Tests: **54 passing** (`cd backend && .venv\Scripts\python -m pytest -q`, ~14s).
 
 ## Left to do (priority order)
-1. **Close the duplicate-message window.** Crash after mock send but before marking the row `sent`
-   causes a resend on retry. Fix: make `adapters/mock_channel.py` ignore repeated idempotency keys
-   (execution_id + step_index), and add a test that crashes at exactly that moment.
-2. **AI natural-language -> workflow generation.** Not started. Needs an API key in `.env` (already
+1. **AI natural-language -> workflow generation.** Not started. Needs an API key in `.env` (already
    gitignored). The output must be validated by the existing `WorkflowCreate` schema before saving.
    Use model ID `claude-sonnet-5-5` unless told otherwise.
-3. **React UI.** Not started. No frontend folder exists yet.
-4. Smaller known gaps: no retries/backoff, no lease heartbeat, no Alembic migrations, no auth,
+2. **React UI.** Not started. No frontend folder exists yet.
+3. Smaller known gaps: no retries/backoff, no lease heartbeat, no Alembic migrations, no auth,
    single-process assumption. See README section 8.
 
 ## Where things are (so you don't have to search)

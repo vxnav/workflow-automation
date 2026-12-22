@@ -14,7 +14,7 @@ such as sending the same message twice.
 | Steps: task, wait, condition, send message | Done |
 | Run multiple workflows concurrently | Done, tested |
 | Resume unfinished executions after a restart | Done, tested and verified with a real server kill |
-| Prevent duplicate actions | Partly done. See "Known gaps" |
+| Prevent duplicate actions | Done, tested (idempotency key in the channel) |
 | Natural-language to workflow using AI | **Not built yet** |
 | React UI | **Not built yet** |
 
@@ -236,7 +236,7 @@ was false), `skipped` (entry condition false), `failed`.
 
 ## 7. Testing
 
-`pytest -q` runs **52 tests**, each with its own throwaway database:
+`pytest -q` runs **54 tests**, each with its own throwaway database:
 
 - `test_workflows.py`: CRUD and input validation
 - `test_conditions.py`: every operator and edge case
@@ -252,21 +252,17 @@ exactly one message was sent.
 
 ## 8. Known gaps and limitations (honest list)
 
-1. **Duplicate-message window (to be closed next).** If the process dies *after* the fake send but
-   *before* the row is marked `sent`, a retry would send again. The planned fix is for the
-   channel itself to ignore repeated idempotency keys, proven with a test that crashes at exactly
-   that moment. This is why the design says "effectively once", not "exactly once".
-2. **AI workflow generation and the React UI are not implemented yet.**
-3. **Single server process assumed** for startup recovery. With several servers you would rely on
+1. **AI workflow generation and the React UI are not implemented yet.**
+2. **Single server process assumed** for startup recovery. With several servers you would rely on
    lease expiry only, and likely move to Postgres and a real queue.
-4. **No lease heartbeat.** A single step running longer than the lease (30s) could be taken over.
+3. **No lease heartbeat.** A single step running longer than the lease (30s) could be taken over.
    Steps here take milliseconds, and waits do not hold a lock.
-5. **Polling delay of up to 1 second.** Irrelevant for this use case.
-6. **No schema migrations.** Tables are created with `create_all`. Changing a column on an
+4. **Polling delay of up to 1 second.** Irrelevant for this use case.
+5. **No schema migrations.** Tables are created with `create_all`. Changing a column on an
    existing database needs a manual `ALTER TABLE` (this was done once, for the lock columns). A
    real project would use Alembic.
-7. **No retries or backoff** on failing steps. A failed step fails the execution.
-8. **No authentication.**
+6. **No retries or backoff** on failing steps. A failed step fails the execution.
+7. **No authentication.**
 
 ---
 
